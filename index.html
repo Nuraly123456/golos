@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ауылға баруым керек пе әлде қалада қалуым керек пе?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 16px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .name-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .name-input:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+        
+        .note {
+            background-color: #fffaf0;
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #f6ad55;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #744210;
+        }
+        
+        .vote-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .vote-btn {
+            flex: 1;
+            padding: 20px 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .village-btn {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+        
+        .city-btn {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+        }
+        
+        .vote-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .vote-btn:active {
+            transform: translateY(0);
+        }
+        
+        .vote-btn .icon {
+            font-size: 24px;
+        }
+        
+        .results-title {
+            text-align: center;
+            margin: 25px 0 15px;
+            font-size: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .results-title span {
+            background: #4299e1;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .result-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        
+        .result-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .result-bar {
+            flex: 2;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 15px;
+        }
+        
+        .result-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .village-fill {
+            background: linear-gradient(90deg, #f56565, #e53e3e);
+        }
+        
+        .city-fill {
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+        }
+        
+        .result-percent {
+            font-weight: bold;
+            min-width: 40px;
+            text-align: right;
+        }
+        
+        .vote-count {
+            text-align: center;
+            margin: 10px 0 25px;
+            color: #718096;
+            font-size: 14px;
+        }
+        
+        .voters-section {
+            margin-top: 25px;
+        }
+        
+        .voters-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .voters-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .voter-group {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            min-height: 120px;
+        }
+        
+        .voter-group-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .voter-list {
+            min-height: 80px;
+            color: #718096;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+        }
+        
+        .share-section {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .share-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #cbd5e0;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .vote-btn {
+                padding: 16px 12px;
+                font-size: 16px;
+            }
+            
+            .voters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Ауылға баруым керек пе әлде қалада қалуым керек пе?</h1>
+            <p class="subtitle">Дос-жаран, ата-анаға бөліс. Дауыс бер.</p>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" class="name-input" id="userName" placeholder="Атыңды/ник енгіз: Мысалы: Жомарт">
+        </div>
+        
+        <div class="note">
+            Ескерту. Бір рет дауыс берген соң өзгертуге болмайды.
+        </div>
+        
+        <div class="vote-buttons">
+            <button class="vote-btn village-btn" onclick="vote('village')">
+                <span class="icon">🔥</span>
+                <span>Ауылға</span>
+            </button>
+            <button class="vote-btn city-btn" onclick="vote('city')">
+                <span class="icon">💡</span>
+                <span>Қалада</span>
+            </button>
+        </div>
+        
+        <div class="results-title">
+            <i class="fas fa-chart-bar"></i>
+            Нәтиже (real-time)
+            <span>0 дауыс</span>
+        </div>
+        
+        <div class="result-item">
+            <div class="result-label">
+                <span>🔥</span>
+                <span>Ауыл</span>
+            </div>
+            <div class="result-bar">
+                <div class="result-fill village-fill" id="villageBar" style="width: 0%"></div>
+            </div>
+            <div class="result-percent" id="villagePercent">0%</div>
+        </div>
+        
+        <div class="result-item">
+            <div class="result-label">
+                <span>💡</span>
+                <span>Қала</span>
+            </div>
+            <div class="result-bar">
+                <div class="result-fill city-fill" id="cityBar" style="width: 0%"></div>
+            </div>
+            <div class="result-percent" id="cityPercent">0%</div>
+        </div>
+        
+        <div class="vote-count" id="totalVotes">0 дауыс</div>
+        
+        <div class="voters-section">
+            <div class="voters-title">
+                <span>🔥 Ауыл</span>
+                <span>💡 Қала</span>
+            </div>
+            
+            <div class="voters-grid">
+                <div class="voter-group">
+                    <div class="voter-group-title">
+                        <span>🔥</span>
+                        <span>Көру</span>
+                    </div>
+                    <div class="voter-list" id="villageVoters">
+                        Әзірге ешкім жоқ
+                    </div>
+                </div>
+                
+                <div class="voter-group">
+                    <div class="voter-group-title">
+                        <span>💡</span>
+                        <span>Көру</span>
+                    </div>
+                    <div class="voter-list" id="cityVoters">
+                        Әзірге ешкім жоқ
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="share-section">
+            <button class="share-btn" onclick="shareLink()">
+                <i class="fas fa-share-alt"></i>
+                Сілтемені бөлісу
+            </button>
+            <p class="footer">Бұл парақша кез келген телефонда ашылады.</p>
+            <p class="footer">Жасаған: Nuraly Kuttibay</p>
+        </div>
+    </div>
+
+    <script>
+        // Жергілікті жадта сақталатын дауыс бергендер тізімі
+        let votes = JSON.parse(localStorage.getItem('vacation_votes')) || {
+            village: [],
+            city: []
+        };
+        
+        // Дауыс беру функциясы
+        function vote(choice) {
+            const userName = document.getElementById('userName').value.trim();
+            
+            if (!userName) {
+                alert('Атыңызды енгізіңіз!');
+                return;
+            }
+            
+            // Бұрын дауыс бергенін тексеру
+            const allVoters = [...votes.village, ...votes.city];
+            if (allVoters.some(voter => voter.name === userName)) {
+                alert('Сіз бұрын дауыс бергенсіз!');
+                return;
+            }
+            
+            // Дауысты қосу
+            votes[choice].push({ name: userName, timestamp: new Date().toLocaleString('kk-KZ') });
+            
+            // Жергілікті жадта сақтау
+            localStorage.setItem('vacation_votes', JSON.stringify(votes));
+            
+            // Нәтижелерді көрсету
+            updateResults();
+        }
+        
+        // Нәтижелерді жаңарту функциясы
+        function updateResults() {
+            const villageCount = votes.village.length;
+            const cityCount = votes.city.length;
+            const totalVotes = villageCount + cityCount;
+            
+            // Дауыс санын жаңарту
+            document.getElementById('totalVotes').textContent = `${totalVotes} дауыс`;
+            document.querySelector('.results-title span').textContent = `${totalVotes} дауыс`;
+            
+            // Проценттерді есептеу
+            const villagePercent = totalVotes ? Math.round((villageCount / totalVotes) * 100) : 0;
+            const cityPercent = totalVotes ? Math.round((cityCount / totalVotes) * 100) : 0;
+            
+            // Прогресс барларды жаңарту
+            document.getElementById('villageBar').style.width = `${villagePercent}%`;
+            document.getElementById('cityBar').style.width = `${cityPercent}%`;
+            
+            // Проценттерді жаңарту
+            document.getElementById('villagePercent').textContent = `${villagePercent}%`;
+            document.getElementById('cityPercent').textContent = `${cityPercent}%`;
+            
+            // Дауыс бергендер тізімін жаңарту
+            const villageVoters = document.getElementById('villageVoters');
+            const cityVoters = document.getElementById('cityVoters');
+            
+            if (votes.village.length === 0) {
+                villageVoters.innerHTML = 'Әзірге ешкім жоқ';
+            } else {
+                villageVoters.innerHTML = votes.village.map(voter => 
+                    `<div>${voter.name}</div>`
+                ).join('');
+            }
+            
+            if (votes.city.length === 0) {
+                cityVoters.innerHTML = 'Әзірге ешкім жоқ';
+            } else {
+                cityVoters.innerHTML = votes.city.map(voter => 
+                    `<div>${voter.name}</div>`
+                ).join('');
+            }
+        }
+        
+        // Сілтемені бөлісу функциясы
+        function shareLink() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Ауылға баруым керек пе әлде қалада қалуым керек пе?',
+                    text: 'Ауыл жайлы дауыс беруге қатысыңыз!',
+                    url: window.location.href
+                })
+                .catch(error => {
+                    console.log('Бөлісу сәтсіз аяқталды', error);
+                });
+            } else {
+                alert('Браузеріңіз бөлісу функциясын қолдамайды. Сілтемені қолмен көшіріңіз: ' + window.location.href);
+            }
+        }
+        
+        // Бет жүктегенде нәтижелерді көрсету
+        document.addEventListener('DOMContentLoaded', updateResults);
+    </script>
+</body>
+</html>
