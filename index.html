@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ауылға баруым керек пе әлде қалада қалуым керек пе?</title>
+    <title>Демалыс кайда барамыз?</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -51,6 +51,7 @@
         
         .input-group {
             margin-bottom: 20px;
+            position: relative;
         }
         
         .name-input {
@@ -65,6 +66,13 @@
         .name-input:focus {
             outline: none;
             border-color: #4299e1;
+        }
+        
+        .user-id {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+            display: block;
         }
         
         .note {
@@ -232,9 +240,16 @@
             color: #718096;
             text-align: center;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-style: italic;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .my-vote {
+            background-color: #ebf8ff;
+            border-radius: 5px;
+            padding: 3px 6px;
+            font-weight: 500;
+            color: #2b6cb0;
         }
         
         .share-section {
@@ -271,6 +286,27 @@
             font-size: 14px;
         }
         
+        .user-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #4299e1;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-btn:hover {
+            text-decoration: underline;
+        }
+        
         @media (max-width: 500px) {
             .container {
                 padding: 20px;
@@ -294,12 +330,13 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Ауылға баруым керек пе әлде қалада қалуым керек пе?</h1>
-            <p class="subtitle">Дос-жаран, ата-анаға бөліс. Дауыс бер.</p>
+            <h1>Демалыс кайда барамыз?</h1>
+            <p class="subtitle">Дос-жаран, ата-анаға бөліс. Дауыс беріп, нәтижесін көр.</p>
         </div>
         
         <div class="input-group">
-            <input type="text" class="name-input" id="userName" placeholder="Атыңды/ник енгіз: Мысалы: Жомарт">
+            <input type="text" class="name-input" id="userName" placeholder="Атыңды/ник енгіз: Мысалы: Айдос">
+            <span class="user-id" id="userIdDisplay">ID: Жүктелуде...</span>
         </div>
         
         <div class="note">
@@ -320,7 +357,7 @@
         <div class="results-title">
             <i class="fas fa-chart-bar"></i>
             Нәтиже (real-time)
-            <span>0 дауыс</span>
+            <span id="totalVotesTop">0 дауыс</span>
         </div>
         
         <div class="result-item">
@@ -347,6 +384,15 @@
         
         <div class="vote-count" id="totalVotes">0 дауыс</div>
         
+        <div class="user-actions">
+            <button class="action-btn" onclick="showMyVote()">
+                <i class="fas fa-user-check"></i>Менің дауысым
+            </button>
+            <button class="action-btn" onclick="changeVote()">
+                <i class="fas fa-exchange-alt"></i>Дауысымды өзгерту
+            </button>
+        </div>
+        
         <div class="voters-section">
             <div class="voters-title">
                 <span>🔥 Ауыл</span>
@@ -357,7 +403,7 @@
                 <div class="voter-group">
                     <div class="voter-group-title">
                         <span>🔥</span>
-                        <span>Көру</span>
+                        <span>Көміру</span>
                     </div>
                     <div class="voter-list" id="villageVoters">
                         Әзірге ешкім жоқ
@@ -367,7 +413,7 @@
                 <div class="voter-group">
                     <div class="voter-group-title">
                         <span>💡</span>
-                        <span>Көру</span>
+                        <span>Көміру</span>
                     </div>
                     <div class="voter-list" id="cityVoters">
                         Әзірге ешкім жоқ
@@ -382,11 +428,23 @@
                 Сілтемені бөлісу
             </button>
             <p class="footer">Бұл парақша кез келген телефонда ашылады.</p>
-            <p class="footer">Жасаған: Nuraly Kuttibay</p>
+            <p class="footer">Жасаған: Сіздің командаңыз | Firebase + Vercel</p>
         </div>
     </div>
 
     <script>
+        // Пайдаланушы ID-сы
+        let userId = localStorage.getItem('user_id');
+        
+        // Егер ID жоқ болса, жаңа ID жасау
+        if (!userId) {
+            userId = 'user_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('user_id', userId);
+        }
+        
+        // ID көрсету
+        document.getElementById('userIdDisplay').textContent = 'ID: ' + userId;
+        
         // Жергілікті жадта сақталатын дауыс бергендер тізімі
         let votes = JSON.parse(localStorage.getItem('vacation_votes')) || {
             village: [],
@@ -404,19 +462,27 @@
             
             // Бұрын дауыс бергенін тексеру
             const allVoters = [...votes.village, ...votes.city];
-            if (allVoters.some(voter => voter.name === userName)) {
+            const existingVoteIndex = allVoters.findIndex(voter => voter.id === userId);
+            
+            if (existingVoteIndex !== -1) {
                 alert('Сіз бұрын дауыс бергенсіз!');
                 return;
             }
             
             // Дауысты қосу
-            votes[choice].push({ name: userName, timestamp: new Date().toLocaleString('kk-KZ') });
+            votes[choice].push({ 
+                name: userName, 
+                id: userId,
+                timestamp: new Date().toLocaleString('kk-KZ') 
+            });
             
             // Жергілікті жадта сақтау
             localStorage.setItem('vacation_votes', JSON.stringify(votes));
             
             // Нәтижелерді көрсету
             updateResults();
+            
+            alert('Сіздің дауысыңыз қабылданды!');
         }
         
         // Нәтижелерді жаңарту функциясы
@@ -427,7 +493,7 @@
             
             // Дауыс санын жаңарту
             document.getElementById('totalVotes').textContent = `${totalVotes} дауыс`;
-            document.querySelector('.results-title span').textContent = `${totalVotes} дауыс`;
+            document.getElementById('totalVotesTop').textContent = `${totalVotes} дауыс`;
             
             // Проценттерді есептеу
             const villagePercent = totalVotes ? Math.round((villageCount / totalVotes) * 100) : 0;
@@ -449,7 +515,7 @@
                 villageVoters.innerHTML = 'Әзірге ешкім жоқ';
             } else {
                 villageVoters.innerHTML = votes.village.map(voter => 
-                    `<div>${voter.name}</div>`
+                    `<div class="${voter.id === userId ? 'my-vote' : ''}">${voter.name}</div>`
                 ).join('');
             }
             
@@ -457,7 +523,7 @@
                 cityVoters.innerHTML = 'Әзірге ешкім жоқ';
             } else {
                 cityVoters.innerHTML = votes.city.map(voter => 
-                    `<div>${voter.name}</div>`
+                    `<div class="${voter.id === userId ? 'my-vote' : ''}">${voter.name}</div>`
                 ).join('');
             }
         }
@@ -466,8 +532,8 @@
         function shareLink() {
             if (navigator.share) {
                 navigator.share({
-                    title: 'Ауылға баруым керек пе әлде қалада қалуым керек пе?',
-                    text: 'Ауыл жайлы дауыс беруге қатысыңыз!',
+                    title: 'Демалыс кайда барамыз?',
+                    text: 'Демалыс жайлы дауыс беруге қатысыңыз!',
                     url: window.location.href
                 })
                 .catch(error => {
@@ -475,6 +541,57 @@
                 });
             } else {
                 alert('Браузеріңіз бөлісу функциясын қолдамайды. Сілтемені қолмен көшіріңіз: ' + window.location.href);
+            }
+        }
+        
+        // Өз дауысын көрсету функциясы
+        function showMyVote() {
+            const allVoters = [...votes.village, ...votes.city];
+            const myVote = allVoters.find(voter => voter.id === userId);
+            
+            if (myVote) {
+                const choice = votes.village.some(v => v.id === userId) ? 'Ауылға' : 'Қалада';
+                alert(`Сіз дауыс бергенсіз: ${choice}\nЕсіміңіз: ${myVote.name}`);
+            } else {
+                alert('Сіз әлі дауыс берген жоқсыз.');
+            }
+        }
+        
+        // Дауысты өзгерту функциясы
+        function changeVote() {
+            const allVoters = [...votes.village, ...votes.city];
+            const myVoteIndex = allVoters.findIndex(voter => voter.id === userId);
+            
+            if (myVoteIndex === -1) {
+                alert('Сіз әлі дауыс берген жоқсыз.');
+                return;
+            }
+            
+            if (confirm('Шынымен өз дауысыңызды өзгерткіңіз келе ме? Бұл әрекетті болдырмау мүмкін емес.')) {
+                // Ескі дауысты жою
+                votes.village = votes.village.filter(v => v.id !== userId);
+                votes.city = votes.city.filter(v => v.id !== userId);
+                
+                // Жаңа ат енгізу
+                const newName = prompt('Жаңа атыңызды енгізіңіз:");
+                if (!newName) return;
+                
+                // Жаңа дауыс беру
+                const newChoice = confirm('"OK" басыңыз - Ауылға, "Cancel" - Қалада') ? 'village' : 'city';
+                
+                votes[newChoice].push({ 
+                    name: newName, 
+                    id: userId,
+                    timestamp: new Date().toLocaleString('kk-KZ') 
+                });
+                
+                // Жергілікті жадта сақтау
+                localStorage.setItem('vacation_votes', JSON.stringify(votes));
+                
+                // Нәтижелерді көрсету
+                updateResults();
+                
+                alert('Сіздің дауысыңыз өзгертілді!');
             }
         }
         
